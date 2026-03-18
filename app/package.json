@@ -1,0 +1,40 @@
+{
+  "name": "servereye-gpo-tool",
+  "version": "1.0.0",
+  "description": "ServerEye GPO Deployment Tool für Windows Active Directory",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable",
+    "build:signed": "electron-builder --win portable && powershell -ExecutionPolicy Bypass -File ../scripts/sign.ps1"
+  },
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "de.server-eye.gpo-tool",
+    "productName": "ServerEye GPO Tool",
+    "copyright": "© Server-Eye",
+    "directories": {
+      "output": "../dist"
+    },
+    "files": [
+      "src/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "ServerEye-GPO-Tool.exe"
+    }
+  }
+}

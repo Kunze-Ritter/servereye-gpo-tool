@@ -1,0 +1,18 @@
+# Dependencies
+app/node_modules/
+
+# Build output
+dist/
+
+# Electron builder cache
+app/.webpack/
+app/out/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+*.suo
+*.user

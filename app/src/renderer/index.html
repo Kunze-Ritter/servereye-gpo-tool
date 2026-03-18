@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- CSP: no inline scripts/styles, no external resources -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; style-src 'self'; script-src 'self';" />
+  <title>ServerEye GPO Setup</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- System status bar (shown only when there's a warning/error) -->
+  <div id="status-bar" class="status-bar hidden">
+    <span id="status-bar-msg"></span>
+  </div>
+
+  <div class="se-wrap">
+    <div class="se-card">
+      <p class="se-title">ServerEye GPO Setup</p>
+      <p class="se-sub">Vollautomatisches Deployment via Gruppenrichtlinie — Schritt für Schritt</p>
+
+      <!-- Step progress indicator -->
+      <div id="steps-bar">
+        <div class="se-step">
+          <div class="se-step-num active" id="sn1">1</div>
+          <span class="se-step-label active" id="sl1">Server &amp; Share</span>
+        </div>
+        <span class="step-sep">›</span>
+        <div class="se-step">
+          <div class="se-step-num" id="sn2">2</div>
+          <span class="se-step-label" id="sl2">OCC-Zugangsdaten</span>
+        </div>
+        <span class="step-sep">›</span>
+        <div class="se-step">
+          <div class="se-step-num" id="sn3">3</div>
+          <span class="se-step-label" id="sl3">GPO-Name</span>
+        </div>
+        <span class="step-sep">›</span>
+        <div class="se-step">
+          <div class="se-step-num" id="sn4">4</div>
+          <span class="se-step-label" id="sl4">Zusammenfassung</span>
+        </div>
+      </div>
+
+      <!-- ── Step 1: Server & Share ───────────────────────────────────────── -->
+      <div id="step1">
+        <div class="field-group">
+          <div class="field-label">Servername <span class="field-required">*</span></div>
+          <input type="text" id="serverName" placeholder="z.B. SRV-FILES" autocomplete="off" />
+          <div class="field-hint">
+            Der Server, auf dem <code>C:\se_install</code> und die SMB-Freigabe angelegt werden.
+          </div>
+          <div class="error-msg" id="err-serverName"></div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">UNC-Pfad zur Freigabe</div>
+          <input type="text" id="sharePath" placeholder="Wird automatisch befüllt" autocomplete="off" />
+          <div class="field-hint">
+            Standard: <code>\\SERVERNAME\se_install</code> — kann manuell überschrieben werden.
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" id="btn-step1-next">Weiter →</button>
+        </div>
+      </div>
+
+      <!-- ── Step 2: OCC Credentials ─────────────────────────────────────── -->
+      <div id="step2">
+        <div class="field-group">
+          <div class="field-label">CustomerID <span class="field-required">*</span></div>
+          <input type="text" id="customerID" placeholder="z.B. abc12345" autocomplete="off" />
+          <div class="field-hint">OCC → Konto → Allgemein → Kundennummer</div>
+          <div class="error-msg" id="err-customerID"></div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">ParentGuid (OCC-Connector) <span class="field-required">*</span></div>
+          <input type="text" id="parentGuid"
+                 placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                 maxlength="36" spellcheck="false" autocomplete="off" />
+          <div class="field-hint">GUID des übergeordneten OCC-Connectors in der Kundenansicht.</div>
+          <div class="error-msg" id="err-parentGuid"></div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">API-Key <span class="field-required">*</span></div>
+          <div class="pw-wrap">
+            <input type="password" id="apiKey" placeholder="Dein ServerEye API-Key" autocomplete="off" />
+            <button class="pw-toggle" id="pw-toggle-btn" type="button">Anzeigen</button>
+          </div>
+          <div class="field-hint">OCC → Profil → API-Schlüssel</div>
+          <div class="error-msg" id="err-apiKey"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-secondary" id="btn-step2-back">← Zurück</button>
+          <button class="btn-primary"   id="btn-step2-next">Weiter →</button>
+        </div>
+      </div>
+
+      <!-- ── Step 3: GPO Name ────────────────────────────────────────────── -->
+      <div id="step3">
+        <div class="field-group">
+          <div class="field-label">GPO-Name</div>
+          <input type="text" id="gpoName"
+                 value="SERVER-EYE Sensorhub Deployment" autocomplete="off" />
+          <div class="field-hint">
+            Name der Gruppenrichtlinie im Active Directory.
+            Leer lassen = Standardname wird verwendet.
+          </div>
+        </div>
+        <div class="notice">
+          ⚠ Die GPO wird <strong>ohne OU-Verknüpfung</strong> erstellt.
+          Die Verknüpfung muss anschließend manuell in der
+          Gruppenrichtlinienverwaltung vorgenommen werden.
+        </div>
+        <div class="btn-row">
+          <button class="btn-secondary" id="btn-step3-back">← Zurück</button>
+          <button class="btn-primary"   id="btn-step3-next">Zusammenfassung →</button>
+        </div>
+      </div>
+
+      <!-- ── Step 4: Summary ────────────────────────────────────────────── -->
+      <div id="step4">
+        <div class="tabs">
+          <button class="tab active" id="tab-btn-summary">Zusammenfassung</button>
+          <button class="tab"        id="tab-btn-preview">Skript-Vorschau</button>
+        </div>
+
+        <!-- Summary tab -->
+        <div id="tab-summary">
+          <div id="summary-rows"></div>
+          <div class="success-box">
+            ✓ Alle Angaben sind vollständig. Klicke auf <strong>Ausführen</strong>, um die GPO einzurichten.
+          </div>
+          <div class="notice">
+            Nach der Ausführung: GPO manuell mit der Ziel-OU in der Gruppenrichtlinienverwaltung verknüpfen.
+          </div>
+          <div class="btn-row">
+            <button class="btn-secondary" id="btn-step4-back">← Bearbeiten</button>
+            <button class="btn-primary"   id="btn-step4-run">🚀 Ausführen</button>
+          </div>
+        </div>
+
+        <!-- Script preview tab -->
+        <div id="tab-preview">
+          <button class="copy-btn" id="copy-script-btn">Kopieren</button>
+          <div class="code-block" id="script-preview"></div>
+          <div class="btn-row" style="margin-top:.75rem">
+            <button class="btn-secondary" id="btn-preview-back">← Zurück</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Step 5: Execution panel ────────────────────────────────────── -->
+      <div id="step5">
+        <div class="exec-header">
+          <div class="spinner" id="exec-spinner"></div>
+          <p class="se-title" id="exec-title">Wird eingerichtet …</p>
+        </div>
+        <p class="se-sub" id="exec-sub">Bitte warten. Schließe dieses Fenster nicht.</p>
+
+        <div class="code-block" id="exec-log"></div>
+
+        <div id="exec-result"></div>
+
+        <div class="btn-row" id="exec-done-btns">
+          <button class="btn-secondary" id="btn-close">Schließen</button>
+          <button class="btn-primary"   id="btn-restart">Neue Konfiguration</button>
+        </div>
+      </div>
+
+    </div><!-- /.se-card -->
+  </div><!-- /.se-wrap -->
+
+  <script src="renderer.js"></script>
+</body>
+</html>

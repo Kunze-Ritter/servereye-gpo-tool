@@ -1,0 +1,311 @@
+/* ── Design tokens ─────────────────────────────────────────────────────────── */
+:root {
+  --color-background-primary:   #ffffff;
+  --color-background-secondary: #f6f8fa;
+  --color-background-tertiary:  #eaeef2;
+  --color-background-info:      #ddf4ff;
+  --color-background-success:   #dafbe1;
+  --color-background-warning:   #fff8c5;
+  --color-background-danger:    #ffebe9;
+
+  --color-border-primary:   #d0d7de;
+  --color-border-secondary: #d0d7de;
+  --color-border-tertiary:  #d8dee4;
+  --color-border-info:      #54aeff;
+  --color-border-success:   #4ac26b;
+  --color-border-warning:   #d4a72c;
+  --color-border-danger:    #ff8182;
+
+  --color-text-primary:   #1f2328;
+  --color-text-secondary: #656d76;
+  --color-text-tertiary:  #9198a1;
+  --color-text-info:      #0969da;
+  --color-text-success:   #1a7f37;
+  --color-text-warning:   #9a6700;
+  --color-text-danger:    #d1242f;
+
+  --border-radius-md: 6px;
+  --border-radius-lg: 8px;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background-primary:   #0d1117;
+    --color-background-secondary: #161b22;
+    --color-background-tertiary:  #21262d;
+    --color-background-info:      #031d30;
+    --color-background-success:   #0f2c18;
+    --color-background-warning:   #2d1f00;
+    --color-background-danger:    #300d0d;
+
+    --color-border-primary:   #30363d;
+    --color-border-secondary: #30363d;
+    --color-border-tertiary:  #21262d;
+    --color-border-info:      #1f6feb;
+    --color-border-success:   #238636;
+    --color-border-warning:   #9e6a03;
+    --color-border-danger:    #da3633;
+
+    --color-text-primary:   #e6edf3;
+    --color-text-secondary: #8b949e;
+    --color-text-tertiary:  #6e7681;
+    --color-text-info:      #58a6ff;
+    --color-text-success:   #3fb950;
+    --color-text-warning:   #d29922;
+    --color-text-danger:    #f85149;
+  }
+}
+
+/* ── Reset / Base ────────────────────────────────────────────────────────────*/
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-background-secondary);
+  font-family: var(--font-sans);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ── Status bar ─────────────────────────────────────────────────────────────*/
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-size: 12px;
+}
+.status-bar.warning {
+  background: var(--color-background-warning);
+  border-bottom: 1px solid var(--color-border-warning);
+  color: var(--color-text-warning);
+}
+.status-bar.error {
+  background: var(--color-background-danger);
+  border-bottom: 1px solid var(--color-border-danger);
+  color: var(--color-text-danger);
+}
+.status-bar.hidden { display: none; }
+
+/* ── Card layout ────────────────────────────────────────────────────────────*/
+.se-wrap {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+.se-card {
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  padding: 1.5rem;
+}
+
+.se-title {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin: 0 0 4px;
+}
+.se-sub {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin: 0 0 1.5rem;
+}
+
+/* ── Step progress bar ───────────────────────────────────────────────────────*/
+#steps-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 1.5rem;
+}
+.se-step { display: flex; align-items: center; gap: 8px; }
+.se-step-num {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--color-background-tertiary);
+  color: var(--color-text-secondary);
+  font-size: 12px; font-weight: 500;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: background .2s, color .2s;
+}
+.se-step-num.done   { background: var(--color-background-success); color: var(--color-text-success); }
+.se-step-num.active { background: var(--color-background-info);    color: var(--color-text-info); }
+.se-step-label      { font-size: 13px; color: var(--color-text-secondary); }
+.se-step-label.active { color: var(--color-text-primary); font-weight: 500; }
+.step-sep { color: var(--color-text-tertiary); font-size: 16px; }
+
+/* ── Form fields ────────────────────────────────────────────────────────────*/
+.field-group { margin-bottom: 1.25rem; }
+.field-label {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+.field-required { color: var(--color-text-danger); }
+.field-hint { font-size: 11px; color: var(--color-text-tertiary); margin-top: 4px; }
+
+input[type="text"],
+input[type="password"] {
+  width: 100%;
+  padding: 6px 10px;
+  background: var(--color-background-primary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius-md);
+  color: var(--color-text-primary);
+  font-size: 13px;
+  font-family: var(--font-sans);
+  outline: none;
+  transition: border-color .15s;
+}
+input[type="text"]:focus,
+input[type="password"]:focus {
+  border-color: var(--color-border-info);
+  box-shadow: 0 0 0 3px rgba(9, 105, 218, .12);
+}
+input.invalid { border-color: var(--color-border-danger) !important; }
+
+.error-msg {
+  font-size: 12px;
+  color: var(--color-text-danger);
+  margin-top: 5px;
+  min-height: 18px;
+}
+
+.pw-wrap { position: relative; }
+.pw-toggle {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer;
+  color: var(--color-text-secondary); font-size: 12px; padding: 2px 6px;
+}
+.pw-toggle:hover { color: var(--color-text-primary); }
+
+/* ── Buttons ─────────────────────────────────────────────────────────────────*/
+.btn-row { display: flex; gap: 10px; margin-top: 1.5rem; flex-wrap: wrap; }
+
+.btn-primary, .btn-secondary, .btn-danger {
+  padding: 7px 18px;
+  font-size: 13px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  border-radius: var(--border-radius-md);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: opacity .15s, background .15s;
+}
+.btn-primary {
+  background: var(--color-background-info);
+  color: var(--color-text-info);
+  border-color: var(--color-border-info);
+}
+.btn-primary:hover { opacity: .8; }
+.btn-secondary {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border-color: var(--color-border-secondary);
+}
+.btn-secondary:hover { background: var(--color-background-secondary); }
+.btn-danger {
+  background: var(--color-background-danger);
+  color: var(--color-text-danger);
+  border-color: var(--color-border-danger);
+}
+
+/* ── Notices ─────────────────────────────────────────────────────────────────*/
+.notice, .success-box, .error-box {
+  border-radius: var(--border-radius-md);
+  padding: 10px 14px;
+  font-size: 13px;
+  margin-top: 1rem;
+}
+.notice    { background: var(--color-background-warning); border: 0.5px solid var(--color-border-warning); color: var(--color-text-warning); }
+.success-box { background: var(--color-background-success); border: 0.5px solid var(--color-border-success); color: var(--color-text-success); }
+.error-box   { background: var(--color-background-danger);  border: 0.5px solid var(--color-border-danger);  color: var(--color-text-danger); }
+
+/* ── Summary ─────────────────────────────────────────────────────────────────*/
+.summary-row {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 8px 0;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  font-size: 13px; gap: 12px;
+}
+.summary-row:last-child { border-bottom: none; }
+.summary-key { color: var(--color-text-secondary); flex-shrink: 0; min-width: 130px; }
+.summary-val { color: var(--color-text-primary); font-weight: 500; word-break: break-all; text-align: right; }
+
+/* ── Tabs ────────────────────────────────────────────────────────────────────*/
+.tabs { display: flex; gap: 4px; margin-bottom: 1rem; }
+.tab {
+  font-size: 13px; padding: 5px 14px;
+  border-radius: var(--border-radius-md);
+  cursor: pointer;
+  border: 0.5px solid var(--color-border-tertiary);
+  background: transparent; color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+}
+.tab.active {
+  background: var(--color-background-info);
+  color: var(--color-text-info);
+  border-color: var(--color-border-info);
+  font-weight: 500;
+}
+
+/* ── Code / log block ────────────────────────────────────────────────────────*/
+.code-block {
+  background: var(--color-background-tertiary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-md);
+  padding: .875rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text-primary);
+  white-space: pre-wrap;
+  word-break: break-all;
+  margin-top: 1rem;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.copy-btn {
+  float: right; font-size: 11px; padding: 3px 10px; cursor: pointer;
+  background: transparent; border: 0.5px solid var(--color-border-secondary);
+  border-radius: var(--border-radius-md); color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+}
+.copy-btn:hover { background: var(--color-background-secondary); }
+
+/* ── Execution panel ─────────────────────────────────────────────────────────*/
+.exec-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; }
+.exec-header .se-title { margin: 0; }
+
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid var(--color-border-tertiary);
+  border-top-color: var(--color-text-info);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner.hidden { display: none; }
+
+/* Log line types */
+.log-line        { display: block; padding: 1px 0; }
+.log-line.step   { color: var(--color-text-info); }
+.log-line.success{ color: var(--color-text-success); }
+.log-line.done   { color: var(--color-text-success); font-weight: 600; }
+.log-line.error  { color: var(--color-text-danger); }
+.log-line.info   { color: var(--color-text-secondary); }
+
+/* ── Initial step visibility (set here instead of HTML inline styles — CSP blocks style="...") */
+#step2, #step3, #step4, #step5,
+#tab-preview,
+#exec-result, #exec-done-btns {
+  display: none;
+}

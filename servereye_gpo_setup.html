@@ -1,0 +1,339 @@
+
+<style>
+  .se-wrap { max-width: 680px; margin: 0 auto; padding: 1.5rem 0; font-family: var(--font-sans); }
+  .se-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.5rem; margin-bottom: 1rem; }
+  .se-title { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 4px; }
+  .se-sub { font-size: 13px; color: var(--color-text-secondary); margin: 0 0 1.5rem; }
+  .se-step { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; }
+  .se-step-num { width: 24px; height: 24px; border-radius: 50%; background: var(--color-background-info); color: var(--color-text-info); font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .se-step-num.done { background: var(--color-background-success); color: var(--color-text-success); }
+  .se-step-num.active { background: var(--color-background-info); color: var(--color-text-info); }
+  .se-step-label { font-size: 13px; color: var(--color-text-secondary); }
+  .se-step-label.active { color: var(--color-text-primary); font-weight: 500; }
+  .field-group { margin-bottom: 1.25rem; }
+  .field-label { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .field-required { color: var(--color-text-danger); }
+  .field-hint { font-size: 11px; color: var(--color-text-tertiary); margin-top: 4px; }
+  input[type=text], input[type=password] { width: 100%; box-sizing: border-box; }
+  .btn-row { display: flex; gap: 10px; margin-top: 1.5rem; }
+  .btn-primary { background: var(--color-background-info); color: var(--color-text-info); border: 0.5px solid var(--color-border-info); border-radius: var(--border-radius-md); padding: 8px 20px; font-size: 14px; cursor: pointer; font-weight: 500; }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-secondary { background: transparent; color: var(--color-text-secondary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 8px 20px; font-size: 14px; cursor: pointer; }
+  .btn-secondary:hover { background: var(--color-background-secondary); }
+  .error-msg { font-size: 12px; color: var(--color-text-danger); margin-top: 5px; }
+  .summary-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; gap: 12px; }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-key { color: var(--color-text-secondary); flex-shrink: 0; min-width: 130px; }
+  .summary-val { color: var(--color-text-primary); font-weight: 500; word-break: break-all; text-align: right; }
+  .notice { background: var(--color-background-warning); border: 0.5px solid var(--color-border-warning); border-radius: var(--border-radius-md); padding: 10px 14px; font-size: 13px; color: var(--color-text-warning); margin-top: 1rem; }
+  .success-box { background: var(--color-background-success); border: 0.5px solid var(--color-border-success); border-radius: var(--border-radius-md); padding: 10px 14px; font-size: 13px; color: var(--color-text-success); margin-top: 1rem; }
+  .code-block { background: var(--color-background-tertiary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 1rem; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-primary); white-space: pre-wrap; word-break: break-all; margin-top: 1rem; max-height: 320px; overflow-y: auto; }
+  .copy-btn { float: right; font-size: 11px; padding: 3px 10px; cursor: pointer; background: transparent; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); color: var(--color-text-secondary); }
+  .copy-btn:hover { background: var(--color-background-secondary); }
+  .tabs { display: flex; gap: 4px; margin-bottom: 1rem; }
+  .tab { font-size: 13px; padding: 6px 14px; border-radius: var(--border-radius-md); cursor: pointer; border: 0.5px solid var(--color-border-tertiary); background: transparent; color: var(--color-text-secondary); }
+  .tab.active { background: var(--color-background-info); color: var(--color-text-info); border-color: var(--color-border-info); font-weight: 500; }
+  .pw-wrap { position: relative; }
+  .pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--color-text-secondary); font-size: 12px; padding: 0; }
+</style>
+
+<div class="se-wrap">
+  <div class="se-card">
+    <p class="se-title">ServerEye GPO Setup</p>
+    <p class="se-sub">Vollautomatisches Deployment via Gruppenrichtlinie — Schritt für Schritt</p>
+
+    <div id="steps-bar" style="display:flex; gap:0; margin-bottom:1.5rem; flex-wrap:wrap; gap:6px;">
+      <div class="se-step"><div class="se-step-num active" id="sn1">1</div><span class="se-step-label active" id="sl1">Server &amp; Share</span></div>
+      <div style="color:var(--color-text-tertiary); font-size:18px; align-self:center;">›</div>
+      <div class="se-step"><div class="se-step-num" id="sn2">2</div><span class="se-step-label" id="sl2">OCC-Zugangsdaten</span></div>
+      <div style="color:var(--color-text-tertiary); font-size:18px; align-self:center;">›</div>
+      <div class="se-step"><div class="se-step-num" id="sn3">3</div><span class="se-step-label" id="sl3">GPO-Name</span></div>
+      <div style="color:var(--color-text-tertiary); font-size:18px; align-self:center;">›</div>
+      <div class="se-step"><div class="se-step-num" id="sn4">4</div><span class="se-step-label" id="sl4">Zusammenfassung</span></div>
+    </div>
+
+    <!-- Step 1 -->
+    <div id="step1">
+      <div class="field-group">
+        <div class="field-label">Servername <span class="field-required">*</span></div>
+        <input type="text" id="serverName" placeholder="z.B. SRV-FILES" />
+        <div class="field-hint">Der Server, auf dem die SMB-Freigabe se_install angelegt wird.</div>
+        <div class="error-msg" id="err-serverName"></div>
+      </div>
+      <div class="field-group">
+        <div class="field-label">UNC-Pfad zur Freigabe</div>
+        <input type="text" id="sharePath" placeholder="Wird automatisch befüllt" />
+        <div class="field-hint">Standard: \\SERVERNAME\se_install — kann manuell überschrieben werden.</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="gotoStep(2)">Weiter →</button>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div id="step2" style="display:none;">
+      <div class="field-group">
+        <div class="field-label">CustomerID <span class="field-required">*</span></div>
+        <input type="text" id="customerID" placeholder="z.B. abc12345" />
+        <div class="field-hint">Zu finden im OCC unter: Konto → Allgemein → Kundennummer</div>
+        <div class="error-msg" id="err-customerID"></div>
+      </div>
+      <div class="field-group">
+        <div class="field-label">ParentGuid (OCC-Connector) <span class="field-required">*</span></div>
+        <input type="text" id="parentGuid" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+        <div class="field-hint">GUID des übergeordneten OCC-Connectors in der Kundenansicht.</div>
+        <div class="error-msg" id="err-parentGuid"></div>
+      </div>
+      <div class="field-group">
+        <div class="field-label">API-Key <span class="field-required">*</span></div>
+        <div class="pw-wrap">
+          <input type="password" id="apiKey" placeholder="Dein ServerEye API-Key" />
+          <button class="pw-toggle" onclick="togglePw()">Anzeigen</button>
+        </div>
+        <div class="field-hint">Unter OCC → Profil → API-Schlüssel</div>
+        <div class="error-msg" id="err-apiKey"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="gotoStep(1)">← Zurück</button>
+        <button class="btn-primary" onclick="gotoStep(3)">Weiter →</button>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div id="step3" style="display:none;">
+      <div class="field-group">
+        <div class="field-label">GPO-Name</div>
+        <input type="text" id="gpoName" value="SERVER-EYE Sensorhub Deployment" />
+        <div class="field-hint">Name der Gruppenrichtlinie im AD. Leer lassen = Standardname wird verwendet.</div>
+      </div>
+      <div class="notice">
+        ⚠ Die GPO wird <strong>ohne OU-Verknüpfung</strong> erstellt. Die Verknüpfung muss anschließend manuell in der Gruppenrichtlinienverwaltung vorgenommen werden.
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="gotoStep(2)">← Zurück</button>
+        <button class="btn-primary" onclick="gotoStep(4)">Zusammenfassung →</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Summary -->
+    <div id="step4" style="display:none;">
+      <div class="tabs">
+        <button class="tab active" onclick="showTab('summary')">Zusammenfassung</button>
+        <button class="tab" onclick="showTab('script')">PowerShell-Skript</button>
+      </div>
+
+      <div id="tab-summary">
+        <div id="summary-rows"></div>
+        <div class="success-box">✓ Alle Angaben sind vollständig. Das PowerShell-Skript ist bereit zum Kopieren.</div>
+        <div class="notice">Nach der Ausführung: GPO manuell mit der Ziel-OU in der Gruppenrichtlinienverwaltung verknüpfen.</div>
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="gotoStep(3)">← Bearbeiten</button>
+          <button class="btn-primary" onclick="showTab('script'); document.querySelector('.tab:nth-child(2)').classList.add('active'); document.querySelector('.tab:nth-child(1)').classList.remove('active')">Skript anzeigen →</button>
+        </div>
+      </div>
+
+      <div id="tab-script" style="display:none;">
+        <button class="copy-btn" onclick="copyScript()">Kopieren</button>
+        <div class="code-block" id="script-output"></div>
+        <div class="btn-row" style="margin-top:0.75rem;">
+          <button class="btn-secondary" onclick="gotoStep(3)">← Zurück</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let pwVisible = false;
+
+function togglePw() {
+  const f = document.getElementById('apiKey');
+  const b = document.querySelector('.pw-toggle');
+  pwVisible = !pwVisible;
+  f.type = pwVisible ? 'text' : 'password';
+  b.textContent = pwVisible ? 'Verbergen' : 'Anzeigen';
+}
+
+function updateStepUI(current) {
+  for (let i = 1; i <= 4; i++) {
+    const sn = document.getElementById('sn' + i);
+    const sl = document.getElementById('sl' + i);
+    if (i < current) { sn.className = 'se-step-num done'; sn.textContent = '✓'; sl.className = 'se-step-label'; }
+    else if (i === current) { sn.className = 'se-step-num active'; sn.textContent = i; sl.className = 'se-step-label active'; }
+    else { sn.className = 'se-step-num'; sn.textContent = i; sl.className = 'se-step-label'; }
+  }
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('step' + i).style.display = i === current ? '' : 'none';
+  }
+}
+
+function clearErr(id) { document.getElementById('err-' + id).textContent = ''; }
+function setErr(id, msg) { document.getElementById('err-' + id).textContent = msg; }
+
+function gotoStep(n) {
+  if (n === 2) {
+    const sn = document.getElementById('serverName').value.trim();
+    if (!sn) { setErr('serverName', 'Bitte einen Servernamen eingeben.'); return; }
+    clearErr('serverName');
+    const sp = document.getElementById('sharePath');
+    if (!sp.value.trim()) sp.value = '\\\\' + sn + '\\se_install';
+  }
+  if (n === 3) {
+    let ok = true;
+    ['customerID','parentGuid','apiKey'].forEach(id => {
+      if (!document.getElementById(id).value.trim()) {
+        setErr(id, 'Dieses Feld ist erforderlich.'); ok = false;
+      } else clearErr(id);
+    });
+    if (!ok) return;
+    const pg = document.getElementById('parentGuid').value.trim();
+    const guidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!guidRe.test(pg)) { setErr('parentGuid', 'Kein gültiges GUID-Format (xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).'); return; }
+  }
+  if (n === 4) buildSummary();
+  updateStepUI(n);
+}
+
+function showTab(t) {
+  document.getElementById('tab-summary').style.display = t === 'summary' ? '' : 'none';
+  document.getElementById('tab-script').style.display = t === 'script' ? '' : 'none';
+}
+
+function getValues() {
+  const sn = document.getElementById('serverName').value.trim();
+  return {
+    serverName: sn,
+    sharePath: document.getElementById('sharePath').value.trim() || '\\\\' + sn + '\\se_install',
+    customerID: document.getElementById('customerID').value.trim(),
+    parentGuid: document.getElementById('parentGuid').value.trim(),
+    apiKey: document.getElementById('apiKey').value.trim(),
+    gpoName: document.getElementById('gpoName').value.trim() || 'SERVER-EYE Sensorhub Deployment'
+  };
+}
+
+function buildSummary() {
+  const v = getValues();
+  const masked = v.apiKey.substring(0,4) + '****' + v.apiKey.slice(-4);
+  const rows = [
+    ['Servername', v.serverName],
+    ['Share-Pfad', v.sharePath],
+    ['CustomerID', v.customerID],
+    ['ParentGuid', v.parentGuid],
+    ['API-Key', masked],
+    ['GPO-Name', v.gpoName],
+  ];
+  document.getElementById('summary-rows').innerHTML = rows.map(r =>
+    `<div class="summary-row"><span class="summary-key">${r[0]}</span><span class="summary-val">${r[1]}</span></div>`
+  ).join('');
+  document.getElementById('script-output').textContent = generateScript(v);
+}
+
+function generateScript(v) {
+  return `# ServerEye GPO Setup – generiert
+# Voraussetzung: RSAT / GroupPolicy-Modul auf dem ausführenden System
+
+Import-Module GroupPolicy -ErrorAction Stop
+
+$ServerName  = "${v.serverName}"
+$SharePath   = "${v.sharePath}"
+$CustomerID  = "${v.customerID}"
+$ParentGuid  = "${v.parentGuid}"
+$ApiKey      = "${v.apiKey}"
+$GpoName     = "${v.gpoName}"
+
+######## Dateisystem & Share ########
+
+$installPath = "C:\\se_install"
+if (!(Test-Path $installPath)) {
+    New-Item -Path $installPath -ItemType Directory -Force | Out-Null
+}
+
+$acl = Get-Acl $installPath
+$rule = New-Object System.Security.AccessControl.FileSystemAccessRule(
+    "Domänen-Computer","FullControl","ContainerInherit,ObjectInherit","None","Allow")
+$acl.SetAccessRule($rule)
+Set-Acl $installPath $acl
+
+if (-not (Get-SmbShare -Name "se_install" -ErrorAction SilentlyContinue)) {
+    New-SmbShare -Name "se_install" -Path $installPath \`
+        -FullAccess "NT AUTHORITY\\SYSTEM" -ReadAccess "Everyone" | Out-Null
+}
+
+$scriptPath = Join-Path $installPath "Deploy-ServerEye.ps1"
+if (!(Test-Path $scriptPath)) {
+    Invoke-WebRequest \`
+        -Uri "https://cloud.server-eye.de/s/mHpaXx7rJzJdKtn/download?path=/se-installer-cli&files=Deploy-ServerEye.ps1" \`
+        -OutFile $scriptPath
+}
+
+######## GPO & Geplante Aufgabe ########
+
+$gpo = Get-GPO -Name $GpoName -ErrorAction SilentlyContinue
+if (-not $gpo) { $gpo = New-GPO -Name $GpoName }
+
+$gpoArguments = "-NoProfile -NoLogo -NonInteractive -ExecutionPolicy Bypass -Command " +
+    "\`"\\\\$ServerName\\se_install\\Deploy-ServerEye.ps1 -Deploy Sensorhub " +
+    "-CustomerID '$CustomerID' -ParentGuid '$ParentGuid' -ApiKey '$ApiKey' -Silent\`""
+
+$taskXml = @"
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <Triggers><BootTrigger><Enabled>true</Enabled></BootTrigger></Triggers>
+  <Principals>
+    <Principal id="Author">
+      <UserId>S-1-5-18</UserId>
+      <RunLevel>HighestAvailable</RunLevel>
+      <LogonType>ServiceAccount</LogonType>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <Enabled>true</Enabled>
+    <ExecutionTimeLimit>PT2H</ExecutionTimeLimit>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe</Command>
+      <Arguments>$gpoArguments</Arguments>
+      <WorkingDirectory>C:\\</WorkingDirectory>
+    </Exec>
+  </Actions>
+</Task>
+"@
+
+$taskXmlPath = "$env:TEMP\\ServerEyeTask.xml"
+$taskXml | Out-File -FilePath $taskXmlPath -Encoding UTF8 -Force
+
+$gpoGuid = $gpo.Id
+$sysvolPath = "\\\\$env:USERDNSDOMAIN\\SYSVOL\\$env:USERDNSDOMAIN\\Policies\\{$gpoGuid}\\Machine\\Preferences\\ControlPanelSettings\\ScheduledTasks"
+if (!(Test-Path $sysvolPath)) { New-Item -Path $sysvolPath -ItemType Directory -Force | Out-Null }
+Copy-Item $taskXmlPath (Join-Path $sysvolPath "ScheduledTasks.xml") -Force
+
+Write-Host ""
+Write-Host "GPO '$GpoName' wurde erfolgreich eingerichtet."
+Write-Host "Bitte GPO jetzt manuell mit der Ziel-OU verknüpfen!"
+`;
+}
+
+function copyScript() {
+  const txt = document.getElementById('script-output').textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    const b = document.querySelector('.copy-btn');
+    b.textContent = '✓ Kopiert';
+    setTimeout(() => b.textContent = 'Kopieren', 2000);
+  });
+}
+
+updateStepUI(1);
+
+document.getElementById('serverName').addEventListener('input', function() {
+  const sp = document.getElementById('sharePath');
+  if (!sp.dataset.manual) sp.value = this.value ? '\\\\' + this.value + '\\se_install' : '';
+});
+document.getElementById('sharePath').addEventListener('input', function() {
+  this.dataset.manual = this.value ? '1' : '';
+});
+</script>
